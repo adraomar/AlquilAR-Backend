@@ -6,10 +6,8 @@ USE alquilar_db;
 
 CREATE TABLE propiedades IF NOT EXISTS (
     id_propiedad INT AUTO_INCREMENT PRIMARY KEY,
-
     titulo VARCHAR(150) NOT NULL,
     descripcion TEXT,
-
     tipo ENUM(
         'casa',
         'departamento',
@@ -27,15 +25,12 @@ CREATE TABLE propiedades IF NOT EXISTS (
 
     superficie_total DECIMAL(10,2),
     superficie_cubierta DECIMAL(10,2),
-
     cochera BOOLEAN DEFAULT FALSE,
     balcon BOOLEAN DEFAULT FALSE,
     patio BOOLEAN DEFAULT FALSE,
     piscina BOOLEAN DEFAULT FALSE,
-
     estado ENUM('activa', 'inactiva')
         NOT NULL DEFAULT 'activa',
-
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         ON UPDATE CURRENT_TIMESTAMP,
@@ -100,19 +95,15 @@ CREATE TABLE propiedad_imagenes (
 
 CREATE TABLE IF NOT EXISTS usuarios (
     id_usuario INT AUTO_INCREMENT PRIMARY KEY,
-
     nombre VARCHAR(100) NOT NULL,
     apellido VARCHAR(100) NOT NULL,
     email VARCHAR(150) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
-
     telefono VARCHAR(30),
-
     estado ENUM('activo', 'inactivo', 'bloqueado')
         NOT NULL DEFAULT 'activo',
 
     ultimo_acceso DATETIME DEFAULT NULL,
-
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         ON UPDATE CURRENT_TIMESTAMP
@@ -120,38 +111,9 @@ CREATE TABLE IF NOT EXISTS usuarios (
 
 CREATE TABLE IF NOT EXISTS roles (
     id_rol INT AUTO_INCREMENT PRIMARY KEY,
-
     nombre VARCHAR(50) NOT NULL UNIQUE,
     descripcion VARCHAR(255),
-
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-INSERT INTO roles (nombre, descripcion)
-VALUES
-(
-    'admin_sistema',
-    'Administrador general del sistema'
-),
-(
-    'admin_consorcio',
-    'Administrador de consorcios asignados'
-),
-(
-    'residente',
-    'Propietario o inquilino de una propiedad'
-),
-(
-    'visitante',
-    'Usuario registrado sin vinculacion residencial'
-),
-(
-    'tecnico',
-    'Responsable de atender tickets de refaccion'
-),
-(
-    'admin_inmobiliaria',
-    'Responsable de la gestion comercial inmobiliaria'
 );
 
 CREATE TABLE IF NOT EXISTS usuario_roles (
@@ -281,6 +243,33 @@ VALUES
     'USD',
     'publicada',
     NOW()
+);
+
+INSERT INTO roles (nombre, descripcion)
+VALUES
+(
+    'admin_sistema',
+    'Administrador general del sistema'
+),
+(
+    'admin_consorcio',
+    'Administrador de consorcios asignados'
+),
+(
+    'residente',
+    'Propietario o inquilino de una propiedad'
+),
+(
+    'visitante',
+    'Usuario registrado sin vinculacion residencial'
+),
+(
+    'tecnico',
+    'Responsable de atender tickets de refaccion'
+),
+(
+    'admin_inmobiliaria',
+    'Responsable de la gestion comercial inmobiliaria'
 );
 
 SELECT
