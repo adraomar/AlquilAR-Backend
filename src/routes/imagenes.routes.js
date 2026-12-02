@@ -35,4 +35,9 @@ router.delete(
     controller.eliminar
 );
 
+router.delete(
+    '/:id/imagenes',
+    controller.eliminarMultiples
+);
+
 export default router;

@@ -81,7 +81,7 @@ export const subir = async (id, archivos) => {
         return imagenesModel.obtenerPorPropiedad(idPropiedad);
     } catch (error) {
         for (const idImagen of creadas) {
-            await imagenesModel.eliminar(idImagen).catch(() => {});
+            await imagenesModel.eliminar(idImagen).catch(() => { });
         }
 
         throw error;
@@ -142,4 +142,117 @@ export const eliminar = async (idPropiedad, idImagen) => {
     }
 
     return true;
+};
+
+
+export const eliminarMultiplesImagenes = async (
+    idPropiedad,
+    idsImagenes
+) => {
+
+    const propiedadId = Number(idPropiedad);
+
+    // Validar identificador de la propiedad
+    if (
+        !Number.isSafeInteger(propiedadId) ||
+        propiedadId <= 0
+    ) {
+        const error = new Error(
+            'El identificador de la propiedad no es válido'
+        );
+
+        error.status = 400;
+        throw error;
+    }
+
+    // Validar que se haya recibido un arreglo
+    if (!Array.isArray(idsImagenes)) {
+
+        const error = new Error(
+            'Debés proporcionar un arreglo de identificadores'
+        );
+
+        error.status = 400;
+        throw error;
+    }
+
+    // Validar cantidad de imágenes
+    if (
+        idsImagenes.length === 0 ||
+        idsImagenes.length > 10
+    ) {
+
+        const error = new Error(
+            'Debés seleccionar entre 1 y 10 imágenes'
+        );
+
+        error.status = 400;
+        throw error;
+    }
+
+    // Validar identificadores de imágenes
+    if (
+        idsImagenes.some(
+            id => !Number.isSafeInteger(id) || id <= 0
+        )
+    ) {
+
+        const error = new Error(
+            'Uno o más identificadores de imágenes no son válidos'
+        );
+
+        error.status = 400;
+        throw error;
+    }
+
+    // Eliminar identificadores duplicados
+    const idsUnicos = [...new Set(idsImagenes)];
+
+    // Ejecutar eliminación transaccional
+    const resultado = await imagenesModel.eliminarMultiples(
+        propiedadId,
+        idsUnicos
+    );
+
+    // Eliminar archivos físicos después del COMMIT
+    const archivosNoEliminados = [];
+
+    for (const imagen of resultado.imagenesEliminadas) {
+
+        const nombreArchivo = path.basename(
+            imagen.ruta_archivo
+        );
+
+        const rutaFisica = path.join(
+            uploadsDir,
+            nombreArchivo
+        );
+
+        try {
+
+            await fs.unlink(rutaFisica);
+
+        } catch (error) {
+
+            // Si el archivo ya no existe, no es un problema
+            if (error.code !== 'ENOENT') {
+
+                archivosNoEliminados.push(
+                    imagen.id_imagen
+                );
+
+                console.error(
+                    `Error al eliminar el archivo ${nombreArchivo}:`,
+                    error.message
+                );
+            }
+        }
+    }
+
+    // Devolver resultado al controlador
+    return {
+        totalEliminadas: resultado.totalEliminadas,
+        imagenesRestantes: resultado.imagenesRestantes,
+        archivosNoEliminados
+    };
 };
